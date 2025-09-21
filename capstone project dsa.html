@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Agricultural Crop Recommender</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            color: #33691e;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #2e7d32;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            color: #558b2f;
+            margin-bottom: 20px;
+        }
+        
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .input-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .input-section h2 {
+            margin-bottom: 20px;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #a5d6a7;
+            border-radius: 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus {
+            border-color: #2e7d32;
+            box-shadow: 0 0 0 2px rgba(46, 125, 50, 0.2);
+        }
+        
+        button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        button:hover {
+            background-color: #2e7d32;
+        }
+        
+        .results-section {
+            flex: 1;
+            min-width: 300px;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .results-section h2 {
+            margin-bottom: 20px;
+            color: #2e7d32;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-card {
+            background: linear-gradient(to bottom, #e8f5e9, #c8e6c9);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .result-card h3 {
+            color: #2e7d32;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .result-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+        }
+        
+        .detail-item {
+            background-color: rgba(255, 255, 255, 0.7);
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .detail-item p {
+            margin: 5px 0;
+        }
+        
+        .detail-label {
+            font-weight: 500;
+            color: #558b2f;
+        }
+        
+        .trie-info {
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .trie-info h2 {
+            color: #2e7d32;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #558b2f;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+        }
+        
+        .icon {
+            color: #4caf50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-seedling icon"></i> Agricultural Crop Recommender</h1>
+            <p class="subtitle">Using Trie Data Structure for Efficient Crop Suggestions</p>
+        </header>
+        
+        <div class="trie-info">
+            <h2><i class="fas fa-info-circle icon"></i> About the Trie System</h2>
+            <p>This recommender system uses a Trie data structure to efficiently store and retrieve crop information based on various agricultural parameters. The Trie allows for fast prefix-based searching and optimal recommendations.</p>
+        </div>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2><i class="fas fa-tasks icon"></i> Input Parameters</h2>
+                <div class="input-group">
+                    <label for="soil-type"><i class="fas fa-layer-group"></i> Soil Type</label>
+                    <select id="soil-type">
+                        <option value="">Select Soil Type</option>
+                        <option value="loamy">Loamy</option>
+                        <option value="clay">Clay</option>
+                        <option value="sandy">Sandy</option>
+                        <option value="silt">Silt</option>
+                    </select>
+                </div>
+                
+                <div class="input-group">
+                    <label for="ph-level"><i class="fas fa-vial"></i> pH Level</label>
+                    <input type="number" id="ph-level" min="0" max="14" step="0.1" placeholder="Enter pH value (0-14)">
+                </div>
+                
+                <div class="input-group">
+                    <label for="rainfall"><i class="fas fa-cloud-rain"></i> Rainfall (mm/year)</label>
+                    <input type="number" id="rainfall" min="0" placeholder="Enter annual rainfall">
+                </div>
+                
+                <div class="input-group">
+                    <label for="temperature"><i class="fas fa-thermometer-half"></i> Temperature (°C)</label>
+                    <input type="number" id="temperature" placeholder="Enter average temperature">
+                </div>
+                
+                <div class="input-group">
+                    <label for="humidity"><i class="fas fa-tint"></i> Humidity (%)</label>
+                    <input type="number" id="humidity" min="0" max="100" placeholder="Enter humidity percentage">
+                </div>
+                
+                <button id="recommend-btn">
+                    <i class="fas fa-search"></i> Get Recommendations
+                </button>
+            </div>
+            
+            <div class="results-section">
+                <h2><i class="fas fa-list-alt icon"></i> Recommended Crops</h2>
+                <div id="results-container">
+                    <p class="subtitle">Enter your agricultural parameters to get crop recommendations.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Agricultural Crop Recommender System &copy; 2023 | Using Trie Data Structure</p>
+        </footer>
+    </div>
+
+    <script>
+        // Trie Node class
+        class TrieNode {
+            constructor() {
+                this.children = {};
+                this.isEndOfWord = false;
+                this.crops = [];
+            }
+        }
+
+        // Trie class
+        class CropTrie {
+            constructor() {
+                this.root = new TrieNode();
+            }
+            
+            // Insert a crop with its parameters
+            insert(parameters, crop) {
+                let node = this.root;
+                const key = this.generateKey(parameters);
+                
+                for (const char of key) {
+                    if (!node.children[char]) {
+                        node.children[char] = new TrieNode();
+                    }
+                    node = node.children[char];
+                }
+                
+                node.isEndOfWord = true;
+                node.crops.push(crop);
+            }
+            
+            // Search for crops based on parameters
+            search(parameters) {
+                let node = this.root;
+                const key = this.generateKey(parameters);
+                
+                for (const char of key) {
+                    if (!node.children[char]) {
+                        return [];
+                    }
+                    node = node.children[char];
+                }
+                
+                return node.isEndOfWord ? node.crops : [];
+            }
+            
+            // Generate a key from parameters
+            generateKey(parameters) {
+                return `${parameters.soilType}-${parameters.phLevel}-${parameters.rainfall}-${parameters.temperature}-${parameters.humidity}`;
+            }
+        }
+
+        // Create a sample crop trie
+        const cropTrie = new CropTrie();
+
+        // Sample crop data
+        const crops = [
+            {
+                name: "Wheat",
+                soilType: "loamy",
+                phLevel: 6.5,
+                rainfall: 750,
+                temperature: 20,
+                humidity: 50,
+                duration: "3-4 months",
+                yield: "High"
+            },
+            {
+                name: "Rice",
+                soilType: "clay",
+                phLevel: 6.0,
+                rainfall: 1200,
+                temperature: 25,
+                humidity: 80,
+                duration: "5-6 months",
+                yield: "High"
+            },
+            {
+                name: "Corn",
+                soilType: "sandy",
+                phLevel: 6.0,
+                rainfall: 600,
+                temperature: 22,
+                humidity: 60,
+                duration: "3-4 months",
+                yield: "Medium"
+            },
+            {
+                name: "Soybean",
+                soilType: "loamy",
+                phLevel: 6.5,
+                rainfall: 700,
+                temperature: 21,
+                humidity: 65,
+                duration: "4-5 months",
+                yield: "Medium"
+            },
+            {
+                name: "Cotton",
+                soilType: "silt",
+                phLevel: 7.0,
+                rainfall: 500,
+                temperature: 28,
+                humidity: 45,
+                duration: "5-6 months",
+                yield: "Medium"
+            },
+            {
+                name: "Sugarcane",
+                soilType: "clay",
+                phLevel: 7.5,
+                rainfall: 1500,
+                temperature: 27,
+                humidity: 75,
+                duration: "10-12 months",
+                yield: "High"
+            },
+            {
+                name: "Barley",
+                soilType: "loamy",
+                phLevel: 6.0,
+                rainfall: 500,
+                temperature: 16,
+                humidity: 50,
+                duration: "3-4 months",
+                yield: "Medium"
+            },
+            {
+                name: "Oats",
+                soilType: "sandy",
+                phLevel: 6.2,
+                rainfall: 600,
+                temperature: 18,
+                humidity: 55,
+                duration: "4-5 months",
+                yield: "Medium"
+            },
+            {
+                name: "Millet",
+                soilType: "sandy",
+                phLevel: 6.5,
+                rainfall: 400,
+                temperature: 26,
+                humidity: 40,
+                duration: "3-4 months",
+                yield: "Low"
+            },
+            {
+                name: "Potato",
+                soilType: "loamy",
+                phLevel: 5.5,
+                rainfall: 600,
+                temperature: 18,
+                humidity: 70,
+                duration: "3-4 months",
+                yield: "High"
+            },
+            {
+                name: "Tomato",
+                soilType: "silt",
+                phLevel: 6.0,
+                rainfall: 700,
+                temperature: 24,
+                humidity: 65,
+                duration: "3-4 months",
+                yield: "High"
+            },
+            {
+                name: "Carrot",
+                soilType: "sandy",
+                phLevel: 6.5,
+                rainfall: 500,
+                temperature: 16,
+                humidity: 60,
+                duration: "2-3 months",
+                yield: "Medium"
+            }
+        ];
+
+        // Insert crops into the trie
+        crops.forEach(crop => {
+            cropTrie.insert({
+                soilType: crop.soilType,
+                phLevel: crop.phLevel,
+                rainfall: crop.rainfall,
+                temperature: crop.temperature,
+                humidity: crop.humidity
+            }, crop);
+        });
+
+        // Get DOM elements
+        const soilTypeInput = document.getElementById('soil-type');
+        const phLevelInput = document.getElementById('ph-level');
+        const rainfallInput = document.getElementById('rainfall');
+        const temperatureInput = document.getElementById('temperature');
+        const humidityInput = document.getElementById('humidity');
+        const recommendBtn = document.getElementById('recommend-btn');
+        const resultsContainer = document.getElementById('results-container');
+
+        // Add event listener to the button
+        recommendBtn.addEventListener('click', () => {
+            // Get input values
+            const soilType = soilTypeInput.value;
+            const phLevel = parseFloat(phLevelInput.value);
+            const rainfall = parseInt(rainfallInput.value);
+            const temperature = parseInt(temperatureInput.value);
+            const humidity = parseInt(humidityInput.value);
+            
+            // Validate inputs
+            if (!soilType || isNaN(phLevel) || isNaN(rainfall) || isNaN(temperature) || isNaN(humidity)) {
+                resultsContainer.innerHTML = '<p class="subtitle" style="color: #d32f2f;">Please fill all fields with valid values.</p>';
+                return;
+            }
+            
+            // Search for crops
+            const recommendedCrops = cropTrie.search({
+                soilType,
+                phLevel,
+                rainfall,
+                temperature,
+                humidity
+            });
+            
+            // Display results
+            if (recommendedCrops.length > 0) {
+                resultsContainer.innerHTML = '';
+                recommendedCrops.forEach(crop => {
+                    const cropCard = document.createElement('div');
+                    cropCard.className = 'result-card';
+                    cropCard.innerHTML = `
+                        <h3><i class="fas fa-leaf icon"></i> ${crop.name}</h3>
+                        <div class="result-details">
+                            <div class="detail-item">
+                                <p class="detail-label">Soil Type</p>
+                                <p>${crop.soilType}</p>
+                            </div>
+                            <div class="detail-item">
+                                <p class="detail-label">pH Level</p>
+                                <p>${crop.phLevel}</p>
+                            </div>
+                            <div class="detail-item">
+                                <p class="detail-label">Rainfall</p>
+                                <p>${crop.rainfall} mm/year</p>
+                            </div>
+                            <div class="detail-item">
+                                <p class="detail-label">Temperature</p>
+                                <p>${crop.temperature} °C</p>
+                            </div>
+                            <div class="detail-item">
+                                <p class="detail-label">Humidity</p>
+                                <p>${crop.humidity}%</p>
+                            </div>
+                            <div class="detail-item">
+                                <p class="detail-label">Duration</p>
+                                <p>${crop.duration}</p>
+                            </div>
+                            <div class="detail-item">
+                                <p class="detail-label">Yield</p>
+                                <p>${crop.yield}</p>
+                            </div>
+                        </div>
+                    `;
+                    resultsContainer.appendChild(cropCard);
+                });
+            } else {
+                resultsContainer.innerHTML = '<p class="subtitle">No crops found matching your criteria. Try adjusting your parameters.</p>';
+            }
+        });
+    </script>
+</body>
+</html>
